@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body class="bg-light">
+    <div class="container py-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">{{ title }}</h1>
+        <div>
+          <button id="refresh-btn" class="btn btn-outline-secondary btn-sm">Refresh</button>
+        </div>
+      </div>
+
+      <!-- alert container -->
+      <div id="alert-container"></div>
+
+      <div class="row">
+        <div class="col-md-5">
+          <div class="card mb-4">
+            <div class="card-header">Add a new task</div>
+            <div class="card-body">
+              <form id="task-form">
+                <div class="mb-3">
+                  <label class="form-label">Title <span class="text-danger">*</span></label>
+                  <input type="text" name="title" id="title" class="form-control" placeholder="eg. Buy groceries" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Description</label>
+                  <textarea name="description" id="description" class="form-control" rows="3" placeholder="Optional"></textarea>
+                </div>
+                <div class="d-grid">
+                  <button type="submit" class="btn btn-primary">Add Task</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="small text-muted">Tasks are stored in a local SQLite file (tasks.db).</div>
+        </div>
+
+        <div class="col-md-7">
+          <div class="card">
+            <div class="card-header">Tasks</div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width:5%">#</th>
+                      <th style="width:35%">Title</th>
+                      <th style="width:35%">Description</th>
+                      <th style="width:10%">Created</th>
+                      <th style="width:15%">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tasks-table-body">
+                    {%- for task in tasks %}
+                    <tr id="task-row-{{ task.id }}">
+                      <td>
+                        <input class="form-check-input task-complete-checkbox" type="checkbox"
+                               data-id="{{ task.id }}" {% if task.completed %}checked{% endif %}>
+                      </td>
+                      <td class="{% if task.completed %}text-decoration-line-through text-muted{% endif %}">{{ task.title }}</td>
+                      <td class="{% if task.completed %}text-decoration-line-through text-muted{% endif %}">{{ task.description }}</td>
+                      <td>{{ task.created_at.split('T')[0] }}</td>
+                      <td>
+                        <button class="btn btn-sm btn-danger btn-delete" data-id="{{ task.id }}">Delete</button>
+                      </td>
+                    </tr>
+                    {%- else %}
+                    <tr><td colspan="5" class="text-center py-3">No tasks yet — add your first task!</td></tr>
+                    {%- endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-footer text-muted small">Auto-updates via JavaScript (no page refresh needed).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
